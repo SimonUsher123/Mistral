@@ -5,55 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tekstverwerker Prototype (nep)</title>
 <style>
+  :root { --accent: #2b579a; --accent-light: #d6e6fa; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; font-family: 'Segoe UI', Calibri, Arial, sans-serif; background: #f3f3f3; overflow: hidden; }
 
-  /* ===== Bovenste balk ===== */
-  .titlebar {
-    height: 34px; background: #fff; display: flex; align-items: center;
-    padding: 0 10px; border-bottom: 1px solid #e0e0e0; user-select: none;
-  }
-  .titlebar .dot { width: 30px; height: 30px; border-radius: 4px; background: #2b579a; color: #fff;
-    display: flex; align-items: center; justify-content: center; font-weight: 700; margin-right: 8px; }
+  .titlebar { height: 34px; background: #fff; display: flex; align-items: center; padding: 0 10px; border-bottom: 1px solid #e0e0e0; user-select: none; }
+  .titlebar .dot { width: 30px; height: 30px; border-radius: 4px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-right: 8px; }
   .titlebar .docname { font-size: 13px; color: #333; }
   .titlebar .saved { margin-left: auto; font-size: 11px; color: #888; }
 
-  /* ===== Ribbon ===== */
   .ribbon { background: #fff; border-bottom: 1px solid #d4d4d4; user-select: none; }
   .tabs { display: flex; padding: 0 10px; }
   .tab { padding: 8px 14px; font-size: 13px; color: #444; cursor: pointer; border-bottom: 3px solid transparent; }
-  .tab.active { color: #2b579a; border-bottom-color: #2b579a; font-weight: 600; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
   .tab:hover:not(.active) { background: #f0f0f0; }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 12px 10px; border-top: 1px solid #eee; }
+  .panel { display: none; flex-wrap: wrap; gap: 4px 18px; padding: 8px 12px 10px; border-top: 1px solid #eee; min-height: 76px; }
+  .panel.active { display: flex; }
   .group { display: flex; flex-direction: column; gap: 4px; padding-right: 16px; border-right: 1px solid #eee; }
   .group:last-child { border-right: none; }
   .group-label { font-size: 10px; color: #888; text-align: center; }
   .group-row { display: flex; gap: 4px; align-items: center; }
-  .btn { min-width: 30px; height: 28px; padding: 0 7px; border: 1px solid transparent; background: transparent;
-    border-radius: 3px; font-size: 13px; cursor: pointer; color: #333; display: flex; align-items: center; justify-content: center; }
+  .btn { min-width: 30px; height: 28px; padding: 0 8px; border: 1px solid transparent; background: transparent; border-radius: 3px; font-size: 13px; cursor: pointer; color: #333; display: flex; align-items: center; justify-content: center; gap: 4px; }
   .btn:hover { background: #e8f0fb; border-color: #c8dcf5; }
-  .btn.active { background: #d6e6fa; border-color: #9dc3ec; }
+  .btn.active { background: var(--accent-light); border-color: var(--accent); }
+  .btn.wide { padding: 0 12px; }
   select { height: 28px; font-size: 12px; border: 1px solid #ccc; border-radius: 3px; background: #fff; }
   .colorbar { width: 16px; height: 4px; border-radius: 2px; margin: 0 auto; }
+  .swatch { width: 24px; height: 24px; border-radius: 3px; border: 1px solid rgba(0,0,0,.2); cursor: pointer; }
+  .swatch:hover { transform: scale(1.1); }
 
-  /* ===== Documentgebied ===== */
-  .workspace { height: calc(100% - 34px - 118px); overflow-y: auto; padding: 24px 0 60px; }
-  .page {
-    width: 794px; min-height: 1123px; background: #fff; margin: 0 auto;
-    box-shadow: 0 1px 6px rgba(0,0,0,.25); padding: 96px 96px; outline: none;
-  }
+  .workspace { height: calc(100% - 34px - 128px); overflow-y: auto; padding: 24px 0 60px; }
+  .page { width: 794px; min-height: 1123px; background: #fff; margin: 0 auto 24px; box-shadow: 0 1px 6px rgba(0,0,0,.25); padding: 96px; outline: none; position: relative; }
+  .page.landscape { width: 1123px; min-height: 794px; }
   .page h1 { font-size: 26px; margin-bottom: 16px; font-weight: 600; }
   .page p { font-size: 14px; line-height: 1.6; margin-bottom: 12px; color: #222; }
   .page .meta { font-size: 12px; color: #777; margin-bottom: 24px; }
+  .page table { border-collapse: collapse; margin: 12px 0; }
+  .page td, .page th { border: 1px solid #999; padding: 6px 12px; font-size: 13px; }
+  .page .img-ph { width: 240px; height: 140px; background: #e8e8e8; border: 1px dashed #aaa; display: flex; align-items: center; justify-content: center; color: #888; font-size: 12px; margin: 12px 0; }
+  .page .textbox { border: 1px solid var(--accent); padding: 10px; margin: 12px 0; font-size: 13px; background: #fafcff; }
+  .page .toc { border-left: 3px solid var(--accent); padding-left: 12px; margin: 12px 0; font-size: 13px; color: #444; }
+  .page .watermark { position: absolute; top: 45%; left: 50%; transform: translate(-50%,-50%) rotate(-30deg); font-size: 64px; color: rgba(0,0,0,.07); font-weight: 700; pointer-events: none; white-space: nowrap; }
 
-  /* ===== Statusbalk ===== */
-  .statusbar {
-    position: fixed; bottom: 0; left: 0; right: 0; height: 26px; background: #2b579a; color: #fff;
-    display: flex; align-items: center; padding: 0 14px; font-size: 11px; gap: 20px; user-select: none;
-  }
+  .statusbar { position: fixed; bottom: 0; left: 0; right: 0; height: 26px; background: var(--accent); color: #fff; display: flex; align-items: center; padding: 0 14px; font-size: 11px; gap: 20px; user-select: none; }
   .statusbar .right { margin-left: auto; display: flex; gap: 16px; align-items: center; }
   .zoom { display: flex; align-items: center; gap: 6px; }
   .zoom input { width: 90px; }
+
+  .toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 13px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 99; }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
@@ -65,16 +65,29 @@
 </div>
 
 <div class="ribbon">
-  <div class="tabs">
-    <div class="tab">Bestand</div>
-    <div class="tab active">Start</div>
-    <div class="tab">Invoegen</div>
-    <div class="tab">Ontwerp</div>
-    <div class="tab">Indeling</div>
-    <div class="tab">Verwijzingen</div>
-    <div class="tab">Beoordelen</div>
+  <div class="tabs" id="tabs">
+    <div class="tab" data-panel="bestand">Bestand</div>
+    <div class="tab active" data-panel="start">Start</div>
+    <div class="tab" data-panel="invoegen">Invoegen</div>
+    <div class="tab" data-panel="ontwerp">Ontwerp</div>
+    <div class="tab" data-panel="indeling">Indeling</div>
+    <div class="tab" data-panel="verwijzingen">Verwijzingen</div>
+    <div class="tab" data-panel="beoordelen">Beoordelen</div>
   </div>
-  <div class="toolbar">
+
+  <div class="panel" data-panel="bestand">
+    <div class="group">
+      <div class="group-row">
+        <button class="btn wide" id="btnNew">📄 Nieuw</button>
+        <button class="btn wide" id="btnSave">💾 Opslaan</button>
+        <button class="btn wide" id="btnShare">📤 Delen</button>
+        <button class="btn wide" id="btnClose">✖ Afsluiten</button>
+      </div>
+      <div class="group-label">Document (nep)</div>
+    </div>
+  </div>
+
+  <div class="panel active" data-panel="start">
     <div class="group">
       <div class="group-row">
         <button class="btn" id="btnCut">✂️</button>
@@ -112,11 +125,91 @@
     </div>
     <div class="group">
       <div class="group-row">
-        <button class="btn">Titel</button>
-        <button class="btn">Kop 1</button>
-        <button class="btn">Normaal</button>
+        <button class="btn" id="btnTitle">Titel</button>
+        <button class="btn" id="btnH1">Kop 1</button>
+        <button class="btn" id="btnNormal">Normaal</button>
       </div>
       <div class="group-label">Stijlen</div>
+    </div>
+  </div>
+
+  <div class="panel" data-panel="invoegen">
+    <div class="group">
+      <div class="group-row">
+        <button class="btn wide" id="btnTable">▦ Tabel</button>
+        <button class="btn wide" id="btnImage">🖼 Afbeelding</button>
+        <button class="btn wide" id="btnTextbox">▭ Tekstvak</button>
+      </div>
+      <div class="group-label">Invoegen</div>
+    </div>
+    <div class="group">
+      <div class="group-row">
+        <button class="btn wide" id="btnLine">➖ Regel</button>
+        <button class="btn wide" id="btnPageBreak">📑 Pagina-einde</button>
+      </div>
+      <div class="group-label">Pagina's</div>
+    </div>
+  </div>
+
+  <div class="panel" data-panel="ontwerp">
+    <div class="group">
+      <div class="group-row" id="themeSwatches">
+        <div class="swatch" data-color="#2b579a" style="background:#2b579a"></div>
+        <div class="swatch" data-color="#c00000" style="background:#c00000"></div>
+        <div class="swatch" data-color="#538135" style="background:#538135"></div>
+        <div class="swatch" data-color="#7030a0" style="background:#7030a0"></div>
+        <div class="swatch" data-color="#bf8f00" style="background:#bf8f00"></div>
+        <div class="swatch" data-color="#333333" style="background:#333333"></div>
+      </div>
+      <div class="group-label">Thema-kleur</div>
+    </div>
+    <div class="group">
+      <div class="group-row">
+        <button class="btn wide" id="btnPageColor">🎨 Paginakleur</button>
+        <button class="btn wide" id="btnWatermark">🔖 Watermerk</button>
+      </div>
+      <div class="group-label">Achtergrond</div>
+    </div>
+  </div>
+
+  <div class="panel" data-panel="indeling">
+    <div class="group">
+      <div class="group-row">
+        <button class="btn wide" id="btnOrientation">🔄 Oriëntatie</button>
+        <select id="margins">
+          <option value="96px">Normale marges</option>
+          <option value="48px">Smalle marges</option>
+          <option value="144px">Brede marges</option>
+        </select>
+      </div>
+      <div class="group-label">Pagina-instelling</div>
+    </div>
+    <div class="group">
+      <div class="group-row">
+        <button class="btn" id="btnCols1">1 kolom</button>
+        <button class="btn" id="btnCols2">2 kolommen</button>
+      </div>
+      <div class="group-label">Kolommen</div>
+    </div>
+  </div>
+
+  <div class="panel" data-panel="verwijzingen">
+    <div class="group">
+      <div class="group-row">
+        <button class="btn wide" id="btnToc">📑 Inhoudsopgave</button>
+        <button class="btn wide" id="btnFootnote">¹ Voetnoot</button>
+      </div>
+      <div class="group-label">Verwijzingen (nep)</div>
+    </div>
+  </div>
+
+  <div class="panel" data-panel="beoordelen">
+    <div class="group">
+      <div class="group-row">
+        <button class="btn wide" id="btnCount">🔢 Woorden tellen</button>
+        <button class="btn wide" id="btnSpell">✔ Spelling (nep)</button>
+      </div>
+      <div class="group-label">Controle</div>
     </div>
   </div>
 </div>
@@ -125,13 +218,12 @@
   <div class="page" id="page" contenteditable="true">
     <h1>Concept-document</h1>
     <p class="meta">Dit is een nep-prototype — er wordt niets echt opgeslagen.</p>
-    <p>Begin hier met typen. Klik in dit document en typ weg. De knoppen in het lint werken echt voor vet, cursief, onderstrepen, lettertype en uitlijning.</p>
-    <p>Dit prototype simuleert een tekstverwerker: de pagina ziet eruit als een A4, de statusbalk onderaan toont het aantal woorden en tekens, en de "opgeslagen"-melding is nep.</p>
+    <p>Begin hier met typen. Alle tabs in het lint werken: probeer Invoegen (tabel, afbeelding, tekstvak), Ontwerp (thema-kleur), Indeling (oriëntatie, marges, kolommen) en Beoordelen.</p>
   </div>
 </div>
 
 <div class="statusbar">
-  <span>Pagina 1 van 1</span>
+  <span id="pageCount">Pagina 1 van 1</span>
   <span id="wordCount">0 woorden</span>
   <span id="charCount">0 tekens</span>
   <div class="right">
@@ -142,10 +234,20 @@
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
   const page = document.getElementById('page');
   const saved = document.getElementById('savedIndicator');
-  let saveTimer = null;
+  const toast = document.getElementById('toast');
+  let saveTimer = null, toastTimer = null;
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
 
   function markDirty() {
     saved.textContent = 'Wijzigingen niet opgeslagen (nep)…';
@@ -159,11 +261,29 @@
     const words = text ? text.split(/\s+/).length : 0;
     document.getElementById('wordCount').textContent = words + ' woorden';
     document.getElementById('charCount').textContent = text.length + ' tekens';
+    const pages = document.querySelectorAll('.page').length;
+    document.getElementById('pageCount').textContent = 'Pagina 1 van ' + pages;
   }
 
   function exec(cmd, val) { document.execCommand(cmd, false, val); page.focus(); markDirty(); }
+  function insertHTML(html) { page.focus(); document.execCommand('insertHTML', false, html); markDirty(); }
 
   document.querySelectorAll('.btn').forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
+
+  document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('#tabs .tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelector('.panel[data-panel="' + t.dataset.panel + '"]').classList.add('active');
+  });
+
+  /* Bestand */
+  document.getElementById('btnNew').onclick = () => { page.innerHTML = '<h1>Nieuw document</h1><p></p>'; markDirty(); showToast('Nieuw document aangemaakt (nep)'); };
+  document.getElementById('btnSave').onclick = () => { saved.textContent = 'Alle wijzigingen opgeslagen (nep)'; showToast('Opgeslagen (nep) 💾'); };
+  document.getElementById('btnShare').onclick = () => showToast('Delen is uitgeschakeld in dit nep-prototype');
+  document.getElementById('btnClose').onclick = () => showToast('Afsluiten? Grappig, dit venster sluit niet 😉');
+
+  /* Start */
   document.getElementById('btnBold').onclick = () => exec('bold');
   document.getElementById('btnItalic').onclick = () => exec('italic');
   document.getElementById('btnUnderline').onclick = () => exec('underline');
@@ -173,23 +293,75 @@
   document.getElementById('btnAlignLeft').onclick = () => exec('justifyLeft');
   document.getElementById('btnAlignCenter').onclick = () => exec('justifyCenter');
   document.getElementById('btnAlignRight').onclick = () => exec('justifyRight');
+  document.getElementById('btnTitle').onclick = () => exec('formatBlock', '<h1>');
+  document.getElementById('btnH1').onclick = () => exec('formatBlock', '<h2>');
+  document.getElementById('btnNormal').onclick = () => exec('formatBlock', '<p>');
   document.getElementById('fontFamily').onchange = e => exec('fontName', e.target.value);
-  document.getElementById('fontSize').onchange = e => exec('fontSize', { 9:3,10:3,11:3,12:3,14:4,16:5,20:6,28:7 }[e.target.value] || 3);
+  document.getElementById('fontSize').onchange = e => exec('fontSize', { '9':3,'10':3,'11':3,'12':3,'14':4,'16':5,'20':6,'28':7 }[e.target.value] || 3);
   document.getElementById('btnCut').onclick = () => { document.execCommand('cut'); markDirty(); };
   document.getElementById('btnCopy').onclick = () => document.execCommand('copy');
-  document.getElementById('btnPaste').onclick = () => navigator.clipboard.readText().then(t => { page.focus(); document.execCommand('insertText', false, t); markDirty(); }).catch(()=>{});
+  document.getElementById('btnPaste').onclick = () => navigator.clipboard.readText().then(t => { page.focus(); document.execCommand('insertText', false, t); markDirty(); }).catch(() => showToast('Klembord niet toegankelijk in deze browser'));
+
+  /* Invoegen */
+  document.getElementById('btnTable').onclick = () => {
+    const rows = parseInt(prompt('Aantal rijen:', '3')) || 3;
+    const cols = parseInt(prompt('Aantal kolommen:', '3')) || 3;
+    let html = '<table><tr>' + '<th>Kolom</th>'.repeat(cols) + '</tr>';
+    for (let r = 1; r < rows; r++) html += '<tr>' + '<td>&nbsp;</td>'.repeat(cols) + '</tr>';
+    insertHTML(html + '</table><p></p>');
+  };
+  document.getElementById('btnImage').onclick = () => insertHTML('<div class="img-ph">🖼 Nep-afbeelding</div><p></p>');
+  document.getElementById('btnTextbox').onclick = () => insertHTML('<div class="textbox" contenteditable="true">Typ hier in het tekstvak…</div><p></p>');
+  document.getElementById('btnLine').onclick = () => insertHTML('<hr><p></p>');
+  document.getElementById('btnPageBreak').onclick = () => {
+    const p = document.createElement('div');
+    p.className = 'page';
+    p.contentEditable = 'true';
+    p.innerHTML = '<p></p>';
+    p.addEventListener('input', markDirty);
+    document.getElementById('workspace').appendChild(p);
+    p.focus();
+    markDirty();
+  };
+
+  /* Ontwerp */
+  document.querySelectorAll('#themeSwatches .swatch').forEach(s => s.onclick = () => {
+    document.documentElement.style.setProperty('--accent', s.dataset.color);
+    markDirty();
+  });
+  const pageColors = ['#ffffff', '#fdf6e3', '#e8f0fb', '#f5e8f0'];
+  let colorIdx = 0;
+  document.getElementById('btnPageColor').onclick = () => { page.style.background = pageColors[colorIdx++ % pageColors.length]; markDirty(); };
+  document.getElementById('btnWatermark').onclick = () => {
+    const wm = page.querySelector('.watermark');
+    if (wm) wm.remove(); else { const d = document.createElement('div'); d.className = 'watermark'; d.textContent = 'CONCEPT'; page.appendChild(d); }
+    markDirty();
+  };
+
+  /* Indeling */
+  document.getElementById('btnOrientation').onclick = () => { page.classList.toggle('landscape'); markDirty(); };
+  document.getElementById('margins').onchange = e => { page.style.padding = e.target.value; markDirty(); };
+  document.getElementById('btnCols1').onclick = () => { page.style.columnCount = 1; markDirty(); };
+  document.getElementById('btnCols2').onclick = () => { page.style.columnCount = 2; page.style.columnGap = '32px'; markDirty(); };
+
+  /* Verwijzingen */
+  document.getElementById('btnToc').onclick = () => insertHTML('<div class="toc"><b>Inhoudsopgave (nep)</b><br>1. Concept-document<br>2. Inleiding<br>3. Conclusie</div><p></p>');
+  document.getElementById('btnFootnote').onclick = () => insertHTML('<sup>1</sup>');
+
+  /* Beoordelen */
+  document.getElementById('btnCount').onclick = () => {
+    const text = page.innerText.trim();
+    const words = text ? text.split(/\s+/).length : 0;
+    showToast('Woorden: ' + words + ' | Tekens: ' + text.length);
+  };
+  document.getElementById('btnSpell').onclick = () => showToast('✔ Spellingcontrole: geen fouten gevonden (nep)');
 
   page.addEventListener('input', markDirty);
-  document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
-    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-    t.classList.add('active');
-  });
 
   const zoom = document.getElementById('zoomSlider');
   zoom.oninput = () => {
     const z = zoom.value / 100;
-    page.style.transform = 'scale(' + z + ')';
-    page.style.transformOrigin = 'top center';
+    document.querySelectorAll('.page').forEach(p => { p.style.transform = 'scale(' + z + ')'; p.style.transformOrigin = 'top center'; });
     document.getElementById('zoomLabel').textContent = zoom.value + '%';
   };
 
