@@ -163,6 +163,7 @@
 
   function exec(cmd, val) { document.execCommand(cmd, false, val); page.focus(); markDirty(); }
 
+  document.querySelectorAll('.btn').forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
   document.getElementById('btnBold').onclick = () => exec('bold');
   document.getElementById('btnItalic').onclick = () => exec('italic');
   document.getElementById('btnUnderline').onclick = () => exec('underline');
